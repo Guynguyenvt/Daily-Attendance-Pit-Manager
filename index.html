@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Daily Attendance | Pit Manager</title>
   <style>
-    :root{--ink:#17243a;--muted:#667085;--line:#d7dce5;--paper:#fff;--bg:#f4f6fa;--accent:#007f78;--morning:#d8f4ed;--day:#fff1c7;--night:#e8e3ff}
+    :root{--ink:#17243a;--muted:#667085;--line:#d7dce5;--paper:#fff;--bg:#f4f6fa;--accent:#007f78}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
-    main{max-width:1120px;margin:0 auto;padding:20px 22px 30px}.top{display:flex;gap:20px;justify-content:space-between;align-items:end;flex-wrap:wrap;margin-bottom:16px}
-    h1{font-size:26px;letter-spacing:-.5px;margin:0 0 6px}p{margin:0;color:var(--muted);font-size:13px}.control{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    main{max-width:900px;margin:0 auto;padding:20px 22px 30px}.top{display:flex;gap:20px;justify-content:space-between;align-items:end;flex-wrap:wrap;margin-bottom:16px}
+    h1{font-size:24px;letter-spacing:-.5px;margin:0 0 6px}p{margin:0;color:var(--muted);font-size:13px}.control{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     input,select,button{font:inherit;border-radius:8px;border:1px solid var(--line);height:36px;padding:0 10px;background:#fff;color:var(--ink)}select{min-width:130px}button{font-weight:700;cursor:pointer}button.primary{background:var(--accent);border-color:var(--accent);color:#fff}.status{font-size:12px;color:var(--muted);margin:4px 0 12px}.upload{max-width:180px;padding:6px;height:36px;font-size:11px}
     
-    .switches-group{display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:8px;margin-bottom:12px;background:#fff;padding:10px 14px;border-radius:8px;border:1px solid var(--line);font-size:12px;color:var(--muted)}
+    .switches-group{display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:8px;margin-bottom:12px;background:#fff;padding:10px 14px;border-radius:8px;border:1px solid var(--line);font-size:12px;color:var(--muted)}
     .switches-group label{display:flex;gap:6px;align-items:center;cursor:pointer;user-select:none}
     .switches-group input{height:auto;padding:0;cursor:pointer}
     
@@ -23,22 +23,33 @@
     .counts{display:flex;gap:10px;flex-wrap:wrap}.count-box{border-radius:6px;padding:8px 12px;background:#f0f3f7;font-size:12px;flex:1;min-width:120px;border:1px solid #e2e7f0}
     .count-box strong{display:block;font-size:16px;color:var(--accent);margin-top:2px}
     
-    #attendance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.shift{background:var(--paper);border-radius:10px;border:1px solid var(--line);overflow:hidden;box-shadow:0 2px 5px #17243a0b}.shift h2{font-size:14px;margin:0;padding:10px 14px;display:flex;justify-content:space-between;align-items:center}.shift h2 small{font-size:11px;font-weight:400;color:#445167}.shift.m h2{background:var(--morning)}.shift.d h2{background:var(--day)}.shift.n h2{background:var(--night)}
-    table{border-collapse:collapse;width:100%;font-size:13px}
-    th,td{height:32px;border-top:1px solid #edf0f4;text-align:left;padding:0 8px}
-    th{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.3px}
-    td.mgr-name{font-weight:700;font-size:14px} /* Font tên Manager to và rõ hơn */
-    .num{width:32px;text-align:center;color:var(--muted)}.pit{width:40px}.signature{width:80px;text-align:right}.blank{height:32px}.notice{grid-column:1/-1;padding:30px 15px;text-align:center;background:#fff;border:1px dashed var(--line);border-radius:10px;color:var(--muted)}
-    .rules{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:11px;color:var(--muted);line-height:1.45}.rules strong{color:var(--ink)}
+    /* BỐ CỤC XẾP NGHĨA DỌC (STACKED) */
+    .print-doc { background: #fff; border: 1px solid var(--line); padding: 18px; border-radius: 8px; }
+    .doc-title { text-align: center; font-size: 20px; font-weight: 900; text-transform: uppercase; margin-bottom: 4px; }
+    .doc-date { text-align: right; font-size: 13px; font-weight: bold; margin-bottom: 10px; text-decoration: underline; }
     
-    .add{display:flex;gap:6px;padding:8px;border-top:1px solid #edf0f4}.add input{height:30px;min-width:0;flex:1;font-size:11px}.add button{height:30px;padding:0 8px;font-size:11px}
+    .shift-block { margin-bottom: 12px; }
+    .shift-title { font-size: 14px; font-weight: bold; text-transform: uppercase; margin-bottom: 4px; display: flex; justify-content: space-between; }
+    
+    table { border-collapse: collapse; width: 100%; font-size: 13px; }
+    th, td { border: 1px solid #17243a; padding: 4px 8px; text-align: left; }
+    th { font-size: 12px; font-weight: bold; text-transform: uppercase; background: #f4f6fa; }
+    td.mgr-name { font-weight: bold; font-size: 14px; }
+    .num { width: 45px; text-align: center; }
+    .pit { width: 30%; }
+    .signature { width: 35%; text-align: right; }
+    .notice { padding: 30px 15px; text-align: center; background: #fff; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); }
+    .rules { margin-top: 14px; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 11px; color: var(--muted); line-height: 1.45; }
+    .rules strong { color: var(--ink); }
+    
+    .add { display: flex; gap: 6px; padding: 6px 0; border-top: 0; }
+    .add input { height: 28px; min-width: 0; flex: 1; font-size: 11px; }
+    .add button { height: 28px; padding: 0 8px; font-size: 11px; }
 
-    /* --- CẤU HÌNH ĐỊNH DẠNG IN A4 (ÉP VỪA VẶN 1 TRANG, ẨN HEADER/FOOTER) --- */
-    .print-header { display: none; }
-    
+    /* --- CẤU HÌNH IN A4 ĐÚNG MẪU (DỌC, ÉP SÁT VIỀN, CĂN TỰ ĐỘNG 1 TRANG) --- */
     @page { 
       size: A4 portrait; 
-      margin: 0; /* Loại bỏ lề trang in mặc định để ẩn hoàn toàn URL / Header / Footer trình duyệt */
+      margin: 3mm 5mm; /* Ép sát lề tối đa và xóa hoàn toàn footer URL của trình duyệt */
     }
 
     @media print {
@@ -54,66 +65,47 @@
         max-width: none !important; 
         width: 100vw !important;
         height: 100vh !important;
-        padding: 5mm 8mm !important; 
+        padding: 0 !important; 
         margin: 0 !important; 
-        display: flex !important;
-        flex-direction: column !important;
-        box-sizing: border-box !important;
       }
 
       .top, .status, .rules, .add, .actions, .summary, .switches-group, button, input, select { 
         display: none !important; 
       }
       
-      /* Tiêu đề trang in: Chữ to, in hoa, in đậm, căn giữa */
-      .print-header {
-        display: block !important;
-        text-align: center !important;
-        margin-bottom: 4mm !important;
-      }
-      .print-header h1 {
-        font-size: 18pt !important;
-        font-weight: 900 !important;
-        text-transform: uppercase !important;
-        letter-spacing: 1px !important;
-        margin: 0 0 2px 0 !important;
-      }
-      .print-header .print-date {
-        font-size: 11pt !important;
-        font-weight: bold !important;
-        text-decoration: underline !important;
-      }
-
-      #attendance { 
-        display: flex !important; 
-        flex-direction: row !important;
-        gap: 6mm !important;
-        flex: 1 !important;
-        height: calc(100vh - 25mm) !important;
-      }
-
-      .shift {
-        flex: 1 !important;
-        background: transparent !important;
-        border: 1px solid #000 !important;
-        border-radius: 0 !important;
-        box-shadow: none !important;
+      .print-doc {
+        border: none !important;
+        padding: 0 !important;
+        height: 100vh !important;
         display: flex !important;
         flex-direction: column !important;
+        justify-content: space-between !important;
       }
 
-      .shift h2 {
-        background: #e0e0e0 !important;
-        padding: 4px 6px !important;
-        font-size: 11pt !important;
-        font-weight: bold !important;
-        color: #000 !important;
-        text-transform: uppercase !important;
-        border-bottom: 1px solid #000 !important;
-        text-align: center !important;
-        justify-content: center !important;
+      .doc-title {
+        font-size: 18pt !important;
+        font-weight: 900 !important;
+        margin-bottom: 2px !important;
       }
-      .shift h2 small { display: none !important; }
+
+      .doc-date {
+        font-size: 11pt !important;
+        margin-bottom: 6px !important;
+      }
+
+      .shift-block {
+        flex: 1 !important;
+        display: flex !important;
+        flex-direction: column !important;
+        margin-bottom: 6px !important;
+      }
+
+      .shift-title {
+        font-size: 11pt !important;
+        font-weight: 900 !important;
+        margin-bottom: 2px !important;
+      }
+      .shift-title small { display: none !important; }
 
       table {
         border-collapse: collapse !important;
@@ -123,38 +115,31 @@
 
       th, td {
         border: 1px solid #000 !important;
-        padding: 2px 4px !important;
-        font-size: 9pt !important;
+        padding: 1px 6px !important;
         color: #000 !important;
       }
 
-      td.mgr-name {
-        font-size: 10.5pt !important; /* Tên Manager to và nổi bật hơn khi in */
-        font-weight: bold !important;
-      }
-
       th {
-        background-color: #f0f0f0 !important;
-        font-weight: bold !important;
-        text-transform: uppercase !important;
-        font-size: 8.5pt !important;
-        height: 20px !important;
+        background-color: #fff !important;
+        font-weight: 900 !important;
+        font-size: 10pt !important;
+        height: 22px !important;
       }
 
-      th.num, td.num { width: 8% !important; text-align: center !important; }
-      th.name-col, td.mgr-name { width: 44% !important; }
-      th.pit, td.pit { width: 24% !important; }
-      th.signature, td.signature { width: 24% !important; }
+      td.mgr-name {
+        font-size: 11pt !important; /* Font chữ tên Manager to, đậm */
+        font-weight: bold !important;
+      }
+
+      .num { width: 6% !important; font-size: 10pt !important; text-align: center !important; }
+      .name-col { width: 44% !important; }
+      .pit { width: 25% !important; }
+      .signature { width: 25% !important; }
     }
   </style>
 </head>
 <body>
   <main>
-    <div id="printHeader" class="print-header">
-      <h1>Pit Manager - Daily Attendance</h1>
-      <div id="printDate" class="print-date"></div>
-    </div>
-    
     <section class="top">
       <div><h1>PIT MANAGER · DAILY ATTENDANCE</h1><p>Chọn ngày để tạo danh sách Manager theo từng ca.</p></div>
       <div class="control">
@@ -176,7 +161,14 @@
     </div>
 
     <div id="status" class="status"></div>
-    <section id="attendance" aria-live="polite"></section>
+    
+    <!-- KHU VỰC HIỂN THỊ ĐÚNG THEO MẪU BẢN IN DỌC -->
+    <div class="print-doc">
+      <div class="doc-title">PIT MANAGER DAILY ATTENDANCE</div>
+      <div id="printDate" class="doc-date">DATE: --</div>
+      <div id="attendance"></div>
+    </div>
+
     <section id="summary" class="summary"></section>
     <section class="rules"><strong>Quy tắc áp dụng:</strong> lấy Manager từ <strong>Yetsing</strong> trở xuống; hỗ trợ lọc ẩn ca phụ từng ca đơn lẻ (M, D, N); hỗ trợ công tắc bật/tắt hiển thị nhãn APM/ASM. Tự động căn vừa 1 trang A4 khi in.</section>
   </main>
@@ -199,7 +191,6 @@ function isSupport(name){ return /\((D1|D2|N1|N2)\)$/i.test(name.trim()); }
 function formatName(name) {
   let cleanName = name.trim();
   
-  // Xử lý tiền tố APM/ASM từ dữ liệu gốc
   let isAPM = false, isASM = false;
   if (/^(M-P|D-P|N-P|APM)\s+/i.test(cleanName)) {
     isAPM = true;
@@ -219,7 +210,6 @@ function formatName(name) {
 function processList(names, code){
   let list = [...names];
   
-  // Lọc ca phụ theo từng ca riêng biệt
   if(code === 'M' && hideSuppM.checked){
     list = list.filter(n => !/\((D1|D2)\)$/i.test(n));
   }
@@ -256,7 +246,21 @@ function card(code,rawNames){
     </tr>`;
   }).join('');
   
-  return `<article class="shift ${code.toLowerCase()}"><h2>${labels[code]} <small>${names.length} Manager</small></h2><table><thead><tr><th class="num">NO.</th><th class="name-col">NAME</th><th class="pit">PIT</th><th class="signature" style="text-align:right">THAO TÁC</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="blank"></td></tr>'}</tbody></table><div class="add"><input data-name="${code}" placeholder="Thêm Manager"><button data-add="${code}">Thêm</button></div></article>`
+  return `<div class="shift-block">
+    <div class="shift-title">${labels[code]} <small>(${names.length} Manager)</small></div>
+    <table>
+      <thead>
+        <tr>
+          <th class="num">No</th>
+          <th class="name-col">NAME</th>
+          <th class="pit">PIT</th>
+          <th class="signature">SIGNATURE</th>
+        </tr>
+      </thead>
+      <tbody>${rows||'<tr><td colspan="4" style="text-align:center;color:#999">Không có dữ liệu</td></tr>'}</tbody>
+    </table>
+    <div class="add"><input data-name="${code}" placeholder="Thêm Manager vào ${labels[code]}"><button data-add="${code}">Thêm</button></div>
+  </div>`;
 }
 
 function renderSummary(day){
@@ -283,11 +287,11 @@ function render(){
     view.innerHTML='<div class="notice">Không có roster cho ngày này. Vui lòng chọn ngày có trong MGR.</div>';
     summaryView.innerHTML='';
     status.textContent='Chưa tìm thấy dữ liệu roster.';
-    printDateHeader.textContent = '';
+    printDateHeader.textContent = 'DATE: --';
     return;
   }
   const formattedDate = pretty(dateInput.value);
-  status.textContent=`DAILY ATTENDANCE · ${formattedDate} · có thể chỉnh sửa trước khi xuất/in`;
+  status.textContent=`DAILY ATTENDANCE · ${formattedDate} · sẵn sàng in / xuất Excel`;
   printDateHeader.textContent = `DATE: ${formattedDate}`;
   view.innerHTML=['M','D','N'].map(c=>card(c,day[c]||[])).join('');
   renderSummary(day);
@@ -332,7 +336,7 @@ view.addEventListener('keydown',e=>{
 
 [hideSuppM, hideSuppD, hideSuppN, showAPM, showASM, groupSupportInput].forEach(el => el.addEventListener('change', render));
 
-// Minimal XLSX reader
+// Reader XLSX
 const td=new TextDecoder();const le16=(a,p)=>a[p]|a[p+1]<<8;const le32=(a,p)=>(a[p]|a[p+1]<<8|a[p+2]<<16|a[p+3]<<24)>>>0;
 async function unzip(file){const a=new Uint8Array(await file.arrayBuffer());let e=a.length-22;while(e>=0&&le32(a,e)!==0x06054b50)e--;if(e<0)throw Error('Không đọc được file XLSX.');let n=le16(a,e+10),p=le32(a,e+16),out={};for(let i=0;i<n;i++){if(le32(a,p)!==0x02014b50)throw Error('Cấu trúc XLSX không hợp lệ.');let method=le16(a,p+10),size=le32(a,p+20),fn=le16(a,p+28),ex=le16(a,p+30),cm=le16(a,p+32),off=le32(a,p+42),name=td.decode(a.slice(p+46,p+46+fn));let start=off+30+le16(a,off+26)+le16(a,off+28),data=a.slice(start,start+size);if(method===8)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(method!==0)throw Error('File XLSX dùng phương thức nén không hỗ trợ.');out[name]=td.decode(data);p+=46+fn+ex+cm}return out}
 const colNum=ref=>{let n=0;for(const c of ref.match(/[A-Z]+/)[0])n=n*26+c.charCodeAt(0)-64;return n};
@@ -350,7 +354,6 @@ function parseRosterReliable(zip){
   const result={};dateCols.forEach(([,d])=>result[d]={M:[],D:[],N:[]});const assignments={M:['M'],D:['D'],N:['N'],D1:['M','D'],D2:['M','D'],N1:['D','N'],N2:['D','N']};
   for(let row=startRow;row<startRow+120;row++){const name=String(cells[`${colLetters(nameCol)}${row}`]??'').trim();if(!name||/^(M|D|N|D1|D2|N1|N2)$/i.test(name))continue;for(const [col,date] of dateCols){const code=String(cells[`${colLetters(col)}${row}`]??'').trim().toUpperCase(),m=code.match(/^([MDN](?:[12])?)(?:-([PS]))?$/);if(!m)continue;const suffix=['D1','D2','N1','N2'].includes(m[1])?` (${m[1]})`:'';
   
-  // Lưu loại tiền tố APM/ASM dựa trên hậu tố P/S
   let tag = '';
   if (m[2] === 'P') tag = 'APM ';
   if (m[2] === 'S') tag = 'ASM ';
@@ -361,21 +364,102 @@ function parseRosterReliable(zip){
 
 upload.addEventListener('change',async()=>{const file=upload.files[0];if(!file)return;status.textContent='Đang đọc file MGR cập nhật…';try{activeRoster=parseRosterReliable(await unzip(file));setRange(dates().at(-1));status.textContent=`Đã cập nhật roster từ ${file.name}.`;upload.value=''}catch(err){status.textContent=`Không thể đọc file MGR: ${err.message}`}});
 
+/* --- XUẤT EXCEL CHUẨN 100% NHƯ BẢN IN A4 KHÔNG CẦN CĂN CHỈNH LẠI --- */
 function exportExcel(){
   const day=activeRoster[dateInput.value];if(!day)return;
-  let html=`<html><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:10mm}table{border-collapse:collapse;width:100%;font-family:Arial;font-size:11pt}td,th{border:1px solid #000;padding:5px;height:22px}h1{text-align:center;font-size:16pt;margin:0}h2{font-size:12pt;background:#eee;padding:5px;margin:14px 0 0}p{text-align:center}</style></head><body><h1>PIT MANAGER - DAILY ATTENDANCE</h1><p>DATE: ${pretty(dateInput.value)}</p>`;
+  
+  let html=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+  <head>
+    <meta charset="utf-8">
+    <!--[if gte mso 9]>
+    <xml>
+      <x:ExcelWorkbook>
+        <x:ExcelWorksheets>
+          <x:ExcelWorksheet>
+            <x:Name>Daily Attendance</x:Name>
+            <x:WorksheetOptions>
+              <x:Print>
+                <x:ValidPrinterInfo/>
+                <x:PaperSizeIndex>9</x:PaperSizeIndex> <!-- A4 -->
+                <x:Scale>100</x:Scale>
+                <x:FitWidth>1</x:FitWidth>
+                <x:FitHeight>1</x:FitHeight>
+              </x:Print>
+            </x:WorksheetOptions>
+          </x:ExcelWorksheet>
+        </x:ExcelWorksheets>
+      </x:ExcelWorkbook>
+    </xml>
+    <![endif]-->
+    <style>
+      @page { margin: 0.2in 0.3in; size: portrait; }
+      table { border-collapse: collapse; width: 100%; font-family: Arial, sans-serif; }
+      td, th { border: 1px solid #000000; padding: 4px 6px; font-size: 11pt; }
+      .title { font-size: 16pt; font-weight: 900; text-align: center; text-transform: uppercase; height: 35px; vertical-align: middle; }
+      .date { font-size: 11pt; font-weight: bold; text-align: right; height: 25px; text-decoration: underline; }
+      .shift-header { font-size: 12pt; font-weight: bold; text-transform: uppercase; height: 28px; vertical-align: bottom; }
+      .th-col { font-size: 11pt; font-weight: bold; text-align: left; background-color: #ffffff; text-transform: uppercase; }
+      .num-col { text-align: center; width: 50px; }
+      .name-col { font-weight: bold; font-size: 12pt; width: 300px; }
+      .pit-col { width: 180px; }
+      .sig-col { text-align: center; width: 220px; }
+    </style>
+  </head>
+  <body>
+    <table>
+      <tr>
+        <td colspan="4" class="title" style="border:none;">PIT MANAGER DAILY ATTENDANCE</td>
+      </tr>
+      <tr>
+        <td colspan="4" class="date" style="border:none;">DATE: ${pretty(dateInput.value)}</td>
+      </tr>
+    </table>`;
+
   for(const code of ['M','D','N']){
     const list = processList(day[code]||[], code);
-    html+=`<h2>${labels[code]}</h2><table><tr><th>NO.</th><th>NAME</th><th>PIT</th><th>SIGNATURE</th></tr>${list.map((n,i)=>`<tr><td>${i+1}</td><td>${esc(formatName(n))}</td><td></td><td></td></tr>`).join('')}</table>`
+    html += `
+    <div style="height:10px;"></div>
+    <table>
+      <tr>
+        <td colspan="4" class="shift-header" style="border:none;">${labels[code]}</td>
+      </tr>
+      <tr>
+        <th class="th-col num-col">No</th>
+        <th class="th-col name-col">NAME</th>
+        <th class="th-col pit-col">PIT</th>
+        <th class="th-col sig-col">SIGNATURE</th>
+      </tr>`;
+    
+    if(list.length === 0){
+      html += `<tr><td class="num-col"></td><td class="name-col"></td><td class="pit-col"></td><td class="sig-col"></td></tr>`;
+    } else {
+      list.forEach((n, i) => {
+        html += `<tr>
+          <td class="num-col">${i+1}</td>
+          <td class="name-col">${esc(formatName(n))}</td>
+          <td class="pit-col"></td>
+          <td class="sig-col"></td>
+        </tr>`;
+      });
+    }
+    
+    html += `</table>`;
   }
-  html+='</body></html>';
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'application/vnd.ms-excel;charset=utf-8'}));a.download=`Daily Attendance ${dateInput.value}.xls`;a.click();URL.revokeObjectURL(a.href)
+
+  html += `</body></html>`;
+
+  const blob = new Blob([html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `PIT_MANAGER_ATTENDANCE_${dateInput.value}.xls`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
 
 document.querySelector('#export').addEventListener('click',exportExcel);
 dateInput.addEventListener('change',render);
 document.querySelector('#today').addEventListener('click',()=>{dateInput.value=dates().at(-1);render()});
-setRange('2026-08-18');
+setRange('2026-07-28');
   </script>
 </body>
 </html>
