@@ -14,40 +14,173 @@
     table{border-collapse:collapse;width:100%;font-size:13px}th,td{height:36px;border-top:1px solid #edf0f4;text-align:left;padding:0 10px}th{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:.3px}.num{width:42px;text-align:center;color:var(--muted)}.pit{width:52px}.signature{width:92px}.blank{height:36px}.notice{grid-column:1/-1;padding:38px 20px;text-align:center;background:#fff;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
     .rules{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px 15px;font-size:12px;color:var(--muted);line-height:1.55}.rules strong{color:var(--ink)}
     @media(max-width:760px){main{padding:22px 14px}#attendance{grid-template-columns:1fr}.top{align-items:start}.control{width:100%}input{flex:1}}
-    @page{size:A4 portrait;margin:10mm}@media print{body{background:#fff}main{max-width:none;padding:0}.top{margin-bottom:5px}.control,.switches,.rules,.add,.remove,.move,.summary{display:none}#attendance{display:block}.shift{box-shadow:none;border-radius:0;margin:0 0 4px;break-inside:avoid}.shift h2{font-size:10px;padding:4px 8px}h1{font-size:18px}th,td{height:17px;padding:0 6px;font-size:8.5px}.status{margin:2px 0 5px;font-size:9px}}
+
+    /* --- CẤU HÌNH ĐỊNH DẠNG IN A4 (CHUẨN HÌNH 1) --- */
+    .print-date-header { display: none; }
+    @page { size: A4 portrait; margin: 8mm 10mm; }
+    @media print {
+      body { background: #fff !important; color: #000 !important; font-family: Arial, sans-serif !important; }
+      main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+      .top, .status, .rules, .add, .remove, .summary, button, input, select { display: none !important; }
+      
+      .print-date-header {
+        display: block !important;
+        text-align: right !important;
+        font-weight: bold !important;
+        font-size: 13px !important;
+        margin-bottom: 8px !important;
+        text-decoration: underline !important;
+      }
+
+      #attendance { display: block !important; }
+      .shift {
+        background: transparent !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        margin-bottom: 20px !important;
+        page-break-inside: avoid;
+      }
+
+      .shift h2 {
+        background: transparent !important;
+        padding: 4px 0 !important;
+        font-size: 14px !important;
+        font-weight: bold !important;
+        color: #000 !important;
+        text-transform: uppercase !important;
+      }
+      .shift h2 small { display: none !important; }
+
+      table {
+        border-collapse: collapse !important;
+        width: 100% !important;
+        margin-top: 4px !important;
+      }
+
+      th, td {
+        border: 1px solid #000 !important;
+        height: 26px !important;
+        padding: 3px 6px !important;
+        font-size: 11px !important;
+        color: #000 !important;
+      }
+
+      th {
+        background-color: #f0f0f0 !important;
+        font-weight: bold !important;
+        text-transform: uppercase !important;
+      }
+
+      th.num, td.num { width: 6% !important; text-align: center !important; }
+      th:nth-child(2), td:nth-child(2) { width: 34% !important; }
+      th.pit, td.pit { width: 30% !important; }
+      th.signature, td.signature { width: 30% !important; }
+    }
   </style>
 </head>
 <body>
   <main>
+    <div id="printDateHeader" class="print-date-header"></div>
     <section class="top">
       <div><h1>PIT MANAGER · DAILY ATTENDANCE</h1><p>Chọn ngày để tạo danh sách Manager theo từng ca.</p></div>
-      <div class="control"><select id="date" aria-label="Chọn ngày roster"></select><input id="upload" class="upload" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" title="Tải file MGR cập nhật"><button id="today">Ngày gần nhất</button><button id="export">Xuất Excel</button><button class="primary" onclick="window.print()">In A4</button><div class="switches"><label><input id="hideSupport" type="checkbox"> Ẩn ca phụ D1/D2/N1/N2</label><label><input id="groupSupport" type="checkbox" checked> Xếp ca phụ ở cuối</label></div></div>
+      <div class="control">
+        <select id="date" aria-label="Chọn ngày roster"></select>
+        <input id="upload" class="upload" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" title="Tải file MGR cập nhật">
+        <button id="today">Ngày gần nhất</button>
+        <button id="export">Xuất Excel</button>
+        <button class="primary" onclick="window.print()">In A4</button>
+        <div class="switches">
+          <label><input id="hideSupport" type="checkbox"> Ẩn ca phụ D1/D2/N1/N2</label>
+          <label><input id="groupSupport" type="checkbox" checked> Xếp ca phụ ở cuối</label>
+        </div>
+      </div>
     </section>
     <div id="status" class="status"></div>
-    <section id="attendance" aria-live="polite"></section><section id="summary" class="summary"></section>
+    <section id="attendance" aria-live="polite"></section>
+    <section id="summary" class="summary"></section>
     <section class="rules"><strong>Quy tắc áp dụng:</strong> lấy Manager từ <strong>Yetsing</strong> trở xuống trong roster; <strong>M/M-P</strong> vào ca M, <strong>D/D-P</strong> vào ca D, <strong>N/N-P</strong> vào ca N. <strong>D1/D2</strong> được đưa vào cả M và D; <strong>N1/N2</strong> được đưa vào cả D và N. Mọi mã <strong>-S</strong> được đưa vào ca gốc và thêm tiền tố <strong>HD</strong>. Có thể tải file MGR mới, thêm hoặc xóa Manager trước khi xuất/in. Tên luôn in hoa.</section>
   </main>
   <script>
-const ROSTER={"2026-07-27":{"M":["YETSING","HD ALISA","PAOLO","TRIXIE","MARY","ROB","ERIC","NANCY","NAOMI"],"D":["ZOY","SIMAI","JACK","STEVEN","ALAN","NICK","SCOTT"],"N":["ANDY AN","LARRY","ANNIE","GEORGE","JENNY","ALICE","KIM"]},"2026-07-28":{"M":["YETSING","HD ALISA","PAOLO","TRIXIE","MARY","SUNNY","GASKO","NAOMI"],"D":["ZOY","VINCE","YUKIE","JACK","NANCY","ALAN","NICK","SCOTT"],"N":["LARRY","ANNIE","GEORGE","LOGAN","JENNY","ALICE","KIM"]},"2026-07-29":{"M":["YETSING","HD ALISA","PAOLO","TRIXIE","MARY","SUNNY","GASKO","SIMAI"],"D":["ANDY AN","ZOY","VINCE","YUKIE","NICK","SCOTT","NAOMI"],"N":["JAY","GEORGE","LOGAN","ROB","ERIC","ALICE","KIM"]},"2026-07-30":{"M":["HD YETSING","LARRY","PAOLO","TRIXIE","GASKO","SIMAI","JACK","ALAN"],"D":["ANDY AN","ZOY","VINCE","SUNNY","YUKIE","LENNY","STEVEN"],"N":["HD JAY","GEORGE","MARY","LOGAN","ROB","ERIC","JIMMY H","NAOMI"]},"2026-07-31":{"M":["HD YETSING","LARRY","TRIXIE","GASKO","SIMAI","JACK","NICK","ALICE","SCOTT"],"D":["ANDY AN","ZOY","SUNNY","YUKIE","LENNY","STEVEN","ALAN","KIM"],"N":["HD JAY","ALISA","GEORGE","MARY","LOGAN","ROB","ERIC","JIMMY H"]},"2026-08-01":{"M":["HD YETSING","TRIXIE","GASKO","SIMAI","JACK","NICK","ALICE","SCOTT"],"D":["ANDY AN","PAOLO","ZOY","SUNNY","YUKIE","LENNY","STEVEN","KIM"],"N":["JAY","ALISA","MARY","LOGAN","ROB","ERIC","JIMMY H","ALAN"]},"2026-08-02":{"M":["GEORGE","GASKO","SIMAI","JACK","JENNY","NICK","ALICE","SCOTT"],"D":["ANDY AN","PAOLO","SUNNY","YUKIE","LENNY","STEVEN","KIM"],"N":["HD JAY","ALISA","LOGAN","ROB","ERIC","JIMMY H","ALAN","NAOMI"]},"2026-08-03":{"M":["HD LARRY","ANNIE","ZOY","GEORGE","SIMAI","NICK","ALICE","SCOTT"],"D":["ANDY AN","PAOLO","JACK","LENNY","STEVEN","JENNY","KIM"],"N":["YETSING","HD ALISA","TRIXIE","ROB","ERIC","JIMMY H","ALAN","NAOMI"]},"2026-08-04":{"M":["HD LARRY","ANNIE","ZOY","GEORGE","YUKIE","NICK","ALICE","SCOTT"],"D":["JAY","PAOLO","LOGAN","SUNNY","LENNY","JENNY","KIM"],"N":["YETSING","HD ALISA","TRIXIE","GASKO","STEVEN","JIMMY H","ALAN","NAOMI"]},"2026-08-05":{"M":["ANDY AN","ZOY","GEORGE","YUKIE","ALICE","SCOTT"],"D":["JAY","ANNIE","LOGAN","ERIC","JENNY","NICK","KIM"],"N":["HD YETSING","ALISA","TRIXIE","SUNNY","GASKO","SIMAI","JACK","NAOMI"]},"2026-08-06":{"M":["ANDY AN","ZOY","GEORGE","YUKIE","LENNY","NANCY"],"D":["JAY","ANNIE","LOGAN","ERIC","STEVEN","JIMMY H","ALAN"],"N":["HD YETSING","LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","NAOMI"]},"2026-08-07":{"M":["HD ANDY AN","ZOY","GEORGE","YUKIE","LENNY","JENNY","ALICE","KIM"],"D":["HD JAY","ALISA","ANNIE","LOGAN","ERIC","STEVEN","NANCY","JIMMY H","ALAN"],"N":["YETSING","LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","NICK"]},"2026-08-08":{"M":["ANDY AN","ZOY","GEORGE","YUKIE","JENNY","ALICE","KIM"],"D":["JAY","ALISA","ANNIE","LOGAN","ERIC","NANCY","ALAN","NAOMI"],"N":["YETSING","LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","NICK","SCOTT"]},"2026-08-09":{"M":["ANDY AN","PAOLO","YUKIE","LENNY","JENNY","ALICE","KIM"],"D":["HD JAY","ALISA","LOGAN","ERIC","NANCY","JIMMY H","ALAN","NAOMI"],"N":["LARRY","SUNNY","GASKO","SIMAI","JACK","NICK","SCOTT"]},"2026-08-10":{"M":["ANDY AN","PAOLO","ANNIE","LENNY","JENNY","ALICE","KIM"],"D":["YETSING","HD ALISA","TRIXIE","ERIC","NANCY","JIMMY H","ALAN","NAOMI"],"N":["LARRY","ZOY","GEORGE","SIMAI","JACK","NICK","SCOTT"]},"2026-08-11":{"M":["JAY","PAOLO","ANNIE","LOGAN","LENNY","JENNY","KIM"],"D":["YETSING","HD ALISA","TRIXIE","SUNNY","GASKO","NANCY","JIMMY H","ALAN","NAOMI"],"N":["LARRY","ZOY","GEORGE","YUKIE","NICK","ALICE","SCOTT"]},"2026-08-12":{"M":["JAY","ANNIE","LOGAN","ERIC","JENNY","KIM"],"D":["YETSING","ALISA","PAOLO","TRIXIE","SUNNY","GASKO","SIMAI","JACK"],"N":["HD ANDY AN","ZOY","GEORGE","YUKIE","NICK","ALICE","SCOTT","NAOMI"]},"2026-08-13":{"M":["JAY","ANNIE","KYLE","LOGAN","ERIC","NANCY","JIMMY H","ALAN"],"D":["YETSING","LARRY","PAOLO","TRIXIE","SUNNY","GASKO","SIMAI","JACK"],"N":["HD ANDY AN","ZOY","GEORGE","VINCE","YUKIE","LENNY","ALICE","NAOMI"]},"2026-08-14":{"M":["JAY","ALISA","ANNIE","KYLE","LOGAN","ERIC","NANCY","JIMMY H","ALAN"],"D":["HD LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","JENNY","NICK","SCOTT"],"N":["ANDY AN","ZOY","GEORGE","VINCE","YUKIE","LENNY","KIM"]},"2026-08-15":{"M":["JAY","ALISA","KYLE","LOGAN","ERIC","NANCY","JIMMY H","ALAN","NAOMI"],"D":["LARRY","TRIXIE","SUNNY","GASKO","JACK","JENNY","NICK","SCOTT"],"N":["ANDY AN","ZOY","GEORGE","VINCE","YUKIE","LENNY","ALICE","KIM"]},"2026-08-16":{"M":["HD JAY","ALISA","LOGAN","ERIC","NANCY","JIMMY H","ALAN","NAOMI"],"D":["LARRY","SUNNY","GASKO","SIMAI","JACK","NICK","SCOTT"],"N":["ANDY AN","VINCE","YUKIE","LENNY","JENNY","ALICE","KIM"]},"2026-08-17":{"M":["HD ALISA","TRIXIE","ZOY","ERIC","NANCY","JIMMY H","ALAN","NAOMI"],"D":["LARRY","PAOLO","GEORGE","KYLE","SIMAI","JACK","NICK","NANCY LE"],"N":["ANDY AN","ANNIE","LENNY","JENNY","ALICE","KIM","SCOTT"]},"2026-08-18":{"M":["ALISA","LOGAN","SUNNY","GASKO","NANCY","JIMMY H","NAOMI"],"D":["HD LARRY","PAOLO","ZOY","GEORGE","KYLE","VINCE","YUKIE","NICK","NANCY LE"],"N":["JAY","ANNIE","LENNY","JENNY","ALICE","KIM","SCOTT"]},"2026-08-19":{"M":["HD ALISA","TRIXIE","SUNNY","GASKO","SIMAI","JACK","ERIC","NAOMI"],"D":["HD ANDY AN","PAOLO","ZOY","GEORGE","KYLE","VINCE","YUKIE","NICK","NANCY LE"],"N":["JAY","ANNIE","LOGAN","JENNY","ALICE","KIM","SCOTT"]},"2026-08-20":{"M":["HD LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","STEVEN","NAOMI"],"D":["HD ANDY AN","PAOLO","ZOY","GEORGE","KYLE","VINCE","YUKIE","LENNY","NANCY LE"],"N":["JAY","ANNIE","LOGAN","ERIC","NANCY","JIMMY H","ALAN"]},"2026-08-21":{"M":["HD LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","STEVEN","NICK"],"D":["HD ANDY AN","ZOY","GEORGE","KYLE","VINCE","YUKIE","LENNY","JENNY","ALICE","KIM"],"N":["JAY","ALISA","ANNIE","LOGAN","ERIC","NANCY","JIMMY H","ALAN"]},"2026-08-22":{"M":["LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","STEVEN","NICK"],"D":["HD ANDY AN","ZOY","GEORGE","KYLE","VINCE","YUKIE","LENNY","JENNY","ALICE","KIM","NANCY LE"],"N":["JAY","ALISA","ANNIE","LOGAN","ERIC","NANCY","JIMMY H","ALAN","NAOMI"]},"2026-08-23":{"M":["LARRY","SUNNY","GASKO","SIMAI","JACK","STEVEN","NICK"],"D":["ANDY AN","HD PAOLO","VINCE","YUKIE","LENNY","JENNY","ALICE","KIM","NANCY LE"],"N":["HD JAY","ALISA","LOGAN","ERIC","NANCY","JIMMY H","ALAN","NAOMI"]}};
+const ROSTER={"2026-07-27":{"M":["YETSING","HD ALISA","PAOLO","TRIXIE","MARY","ROB","ERIC","NANCY","NAOMI"],"D":["ZOY","SIMAI","JACK","STEVEN","ALAN","NICK","SCOTT"],"N":["ANDY AN","LARRY","ANNIE","GEORGE","JENNY","ALICE","KIM"]},"2026-07-28":{"M":["YETSING","HD ALISA","PAOLO","TRIXIE","MARY","SUNNY","GASKO","NAOMI"],"D":["ZOY","VINCE","YUKIE","JACK","NANCY","ALAN","NICK","SCOTT"],"N":["LARRY","ANNIE","GEORGE","LOGAN","JENNY","ALICE","KIM"]},"2026-07-29":{"M":["YETSING","HD ALISA","PAOLO","TRIXIE","MARY","SUNNY","GASKO","SIMAI"],"D":["ANDY AN","ZOY","VINCE","YUKIE","NICK","SCOTT","NAOMI"],"N":["JAY","GEORGE","LOGAN","ROB","ERIC","ALICE","KIM"]},"2026-07-30":{"M":["HD YETSING","LARRY","PAOLO","TRIXIE","GASKO","SIMAI","JACK","ALAN"],"D":["ANDY AN","ZOY","VINCE","SUNNY","YUKIE","LENNY","STEVEN"],"N":["HD JAY","GEORGE","MARY","LOGAN","ROB","ERIC","JIMMY H","NAOMI"]},"2026-07-31":{"M":["HD YETSING","LARRY","TRIXIE","GASKO","SIMAI","JACK","NICK","ALICE","SCOTT"],"D":["ANDY AN","ZOY","SUNNY","YUKIE","LENNY","STEVEN","ALAN","KIM"],"N":["HD JAY","ALISA","GEORGE","MARY","LOGAN","ROB","ERIC","JIMMY H"]},"2026-08-01":{"M":["HD YETSING","TRIXIE","GASKO","SIMAI","JACK","NICK","ALICE","SCOTT"],"D":["ANDY AN","PAOLO","ZOY","SUNNY","YUKIE","LENNY","STEVEN","KIM"],"N":["JAY","ALISA","MARY","LOGAN","ROB","ERIC","JIMMY H","ALAN"]},"2026-08-02":{"M":["GEORGE","GASKO","SIMAI","JACK","JENNY","NICK","ALICE","SCOTT"],"D":["ANDY AN","PAOLO","SUNNY","YUKIE","LENNY","STEVEN","KIM"],"N":["HD JAY","ALISA","LOGAN","ROB","ERIC","JIMMY H","ALAN","NAOMI"]},"2026-08-03":{"M":["HD LARRY","ANNIE","ZOY","GEORGE","SIMAI","NICK","ALICE","SCOTT"],"D":["ANDY AN","PAOLO","JACK","LENNY","STEVEN","JENNY","KIM"],"N":["YETSING","HD ALISA","TRIXIE","ROB","ERIC","JIMMY H","ALAN","NAOMI"]},"2026-08-04":{"M":["HD LARRY","ANNIE","ZOY","GEORGE","YUKIE","NICK","ALICE","SCOTT"],"D":["JAY","PAOLO","LOGAN","SUNNY","LENNY","JENNY","KIM"],"N":["YETSING","HD ALISA","TRIXIE","GASKO","STEVEN","JIMMY H","ALAN","NAOMI"]},"2026-08-05":{"M":["ANDY AN","ZOY","GEORGE","YUKIE","ALICE","SCOTT"],"D":["JAY","ANNIE","LOGAN","ERIC","JENNY","NICK","KIM"],"N":["HD YETSING","ALISA","TRIXIE","SUNNY","GASKO","SIMAI","JACK","NAOMI"]},"2026-08-06":{"M":["ANDY AN","ZOY","GEORGE","YUKIE","LENNY","NANCY"],"D":["JAY","ANNIE","LOGAN","ERIC","STEVEN","JIMMY H","ALAN"],"N":["HD YETSING","LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","NAOMI"]},"2026-08-07":{"M":["HD ANDY AN","ZOY","GEORGE","YUKIE","LENNY","JENNY","ALICE","KIM"],"D":["HD JAY","ALISA","ANNIE","LOGAN","ERIC","STEVEN","NANCY","JIMMY H","ALAN"],"N":["YETSING","LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","NICK"]},"2026-08-08":{"M":["ANDY AN","ZOY","GEORGE","YUKIE","JENNY","ALICE","KIM"],"D":["JAY","ALISA","ANNIE","LOGAN","ERIC","NANCY","ALAN","NAOMI"],"N":["YETSING","LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","NICK","SCOTT"]},"2026-08-09":{"M":["ANDY AN","PAOLO","YUKIE","LENNY","JENNY","ALICE","KIM"],"D":["HD JAY","ALISA","LOGAN","ERIC","NANCY","JIMMY H","ALAN","NAOMI"],"N":["LARRY","SUNNY","GASKO","SIMAI","JACK","NICK","SCOTT"]},"2026-08-10":{"M":["ANDY AN","PAOLO","ANNIE","LENNY","JENNY","ALICE","KIM"],"D":["YETSING","HD ALISA","TRIXIE","ERIC","NANCY","JIMMY H","ALAN","NAOMI"],"N":["LARRY","ZOY","GEORGE","SIMAI","JACK","NICK","SCOTT"]},"2026-08-11":{"M":["JAY","PAOLO","ANNIE","LOGAN","LENNY","JENNY","KIM"],"D":["YETSING","HD ALISA","TRIXIE","SUNNY","GASKO","NANCY","JIMMY H","ALAN","NAOMI"],"N":["LARRY","ZOY","GEORGE","YUKIE","NICK","ALICE","SCOTT"]},"2026-08-12":{"M":["JAY","ANNIE","LOGAN","ERIC","JENNY","KIM"],"D":["YETSING","ALISA","PAOLO","TRIXIE","SUNNY","GASKO","SIMAI","JACK"],"N":["HD ANDY AN","ZOY","GEORGE","YUKIE","NICK","ALICE","SCOTT","NAOMI"]},"2026-08-13":{"M":["JAY","ANNIE","KYLE","LOGAN","ERIC","NANCY","JIMMY H","ALAN"],"D":["YETSING","LARRY","PAOLO","TRIXIE","SUNNY","GASKO","SIMAI","JACK"],"N":["HD ANDY AN","ZOY","GEORGE","VINCE","YUKIE","LENNY","ALICE","NAOMI"]},"2026-08-14":{"M":["JAY","ALISA","ANNIE","KYLE","LOGAN","ERIC","NANCY","JIMMY H","ALAN"],"D":["HD LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","JENNY","NICK","SCOTT"],"N":["ANDY AN","ZOY","GEORGE","VINCE","YUKIE","LENNY","KIM"]},"2026-08-15":{"M":["JAY","ALISA","KYLE","LOGAN","ERIC","NANCY","JIMMY H","ALAN","NAOMI"],"D":["LARRY","TRIXIE","SUNNY","GASKO","JACK","JENNY","NICK","SCOTT"],"N":["ANDY AN","ZOY","GEORGE","VINCE","YUKIE","LENNY","ALICE","KIM"]},"2026-08-16":{"M":["HD JAY","ALISA","LOGAN","ERIC","NANCY","JIMMY H","ALAN","NAOMI"],"D":["LARRY","SUNNY","GASKO","SIMAI","JACK","NICK","SCOTT"],"N":["ANDY AN","VINCE","YUKIE","LENNY","JENNY","ALICE","KIM"]},"2026-08-17":{"M":["HD ALISA","TRIXIE","ZOY","ERIC","NANCY","JIMMY H","ALAN","NAOMI"],"D":["LARRY","PAOLO","GEORGE","KYLE","SIMAI","JACK","NICK","NANCY LE"],"N":["ANDY AN","ANNIE","LENNY","JENNY","ALICE","KIM","SCOTT"]},"2026-08-18":{"M":["HD ALISA","LOGAN","SUNNY","GASKO","NANCY","JIMMY H","NAOMI"],"D":["HD LARRY","PAOLO","ZOY","GEORGE","KYLE","VINCE","YUKIE","NICK","NANCY LE"],"N":["JAY","ANNIE","LENNY","JENNY","ALICE","KIM","SCOTT"]},"2026-08-19":{"M":["HD ALISA","TRIXIE","SUNNY","GASKO","SIMAI","JACK","ERIC","NAOMI"],"D":["HD ANDY AN","PAOLO","ZOY","GEORGE","KYLE","VINCE","YUKIE","NICK","NANCY LE"],"N":["JAY","ANNIE","LOGAN","JENNY","ALICE","KIM","SCOTT"]},"2026-08-20":{"M":["HD LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","STEVEN","NAOMI"],"D":["HD ANDY AN","PAOLO","ZOY","GEORGE","KYLE","VINCE","YUKIE","LENNY","NANCY LE"],"N":["JAY","ANNIE","LOGAN","ERIC","NANCY","JIMMY H","ALAN"]},"2026-08-21":{"M":["HD LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","STEVEN","NICK"],"D":["HD ANDY AN","ZOY","GEORGE","KYLE","VINCE","YUKIE","LENNY","JENNY","ALICE","KIM"],"N":["JAY","ALISA","ANNIE","LOGAN","ERIC","NANCY","JIMMY H","ALAN"]},"2026-08-22":{"M":["LARRY","TRIXIE","SUNNY","GASKO","SIMAI","JACK","STEVEN","NICK"],"D":["HD ANDY AN","ZOY","GEORGE","KYLE","VINCE","YUKIE","LENNY","JENNY","ALICE","KIM","NANCY LE"],"N":["JAY","ALISA","ANNIE","LOGAN","ERIC","NANCY","JIMMY H","ALAN","NAOMI"]},"2026-08-23":{"M":["LARRY","SUNNY","GASKO","SIMAI","JACK","STEVEN","NICK"],"D":["ANDY AN","HD PAOLO","VINCE","YUKIE","LENNY","JENNY","ALICE","KIM","NANCY LE"],"N":["HD JAY","ALISA","LOGAN","ERIC","NANCY","JIMMY H","ALAN","NAOMI"]}};
 let activeRoster=structuredClone(ROSTER);
 const dateInput=document.querySelector('#date'),view=document.querySelector('#attendance'),status=document.querySelector('#status'),upload=document.querySelector('#upload');
+const hideSupportInput=document.querySelector('#hideSupport'),groupSupportInput=document.querySelector('#groupSupport'),printDateHeader=document.querySelector('#printDateHeader');
 const labels={M:'MORNING SHIFT',D:'DAY SHIFT',N:'NIGHT SHIFT'};
 const pretty=d=>new Intl.DateTimeFormat('en-GB',{day:'2-digit',month:'short',year:'numeric'}).format(new Date(d+'T00:00:00'));
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function card(code,names){const rows=names.map((name,i)=>`<tr><td class="num">${i+1}</td><td>${esc(name)}</td><td class="pit"></td><td class="signature"><button class="remove" data-remove="${code}" data-index="${i}" title="Xóa Manager">×</button></td></tr>`).join('');return `<article class="shift ${code.toLowerCase()}"><h2>${labels[code]} <small>${names.length} Manager</small></h2><table><thead><tr><th class="num">NO.</th><th>NAME</th><th class="pit">PIT</th><th class="signature">SIGNATURE</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="blank"></td></tr>'}</tbody></table><div class="add"><input data-name="${code}" placeholder="Thêm Manager"><button data-add="${code}">Thêm</button></div></article>`}
-function render(){const day=activeRoster[dateInput.value];if(!day){view.innerHTML='<div class="notice">Không có roster cho ngày này. Vui lòng chọn ngày có trong MGR.</div>';status.textContent='Chưa tìm thấy dữ liệu roster.';return}status.textContent=`DAILY ATTENDANCE · ${pretty(dateInput.value)} · có thể chỉnh sửa trước khi xuất/in`;view.innerHTML=['M','D','N'].map(c=>card(c,day[c]||[])).join('')}
+
+function isSupport(name){ return /\((D1|D2|N1|N2)\)$/i.test(name.trim()); }
+
+function processList(names){
+  let list = [...names];
+  if(hideSupportInput.checked){
+    list = list.filter(n => !isSupport(n));
+  }
+  if(groupSupportInput.checked){
+    const main = list.filter(n => !isSupport(n));
+    const supp = list.filter(n => isSupport(n));
+    list = [...main, ...supp];
+  }
+  return list;
+}
+
+function card(code,rawNames){
+  const names = processList(rawNames);
+  const rows = names.map((name,i)=>`<tr><td class="num">${i+1}</td><td>${esc(name)}</td><td class="pit"></td><td class="signature"><button class="remove" data-remove="${code}" data-original-name="${esc(name)}" title="Xóa Manager">×</button></td></tr>`).join('');
+  return `<article class="shift ${code.toLowerCase()}"><h2>${labels[code]} <small>${names.length} Manager</small></h2><table><thead><tr><th class="num">NO.</th><th>NAME</th><th class="pit">PIT</th><th class="signature">SIGNATURE</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="blank"></td></tr>'}</tbody></table><div class="add"><input data-name="${code}" placeholder="Thêm Manager"><button data-add="${code}">Thêm</button></div></article>`
+}
+
+function render(){
+  const day=activeRoster[dateInput.value];
+  if(!day){
+    view.innerHTML='<div class="notice">Không có roster cho ngày này. Vui lòng chọn ngày có trong MGR.</div>';
+    status.textContent='Chưa tìm thấy dữ liệu roster.';
+    printDateHeader.textContent = '';
+    return;
+  }
+  const formattedDate = pretty(dateInput.value);
+  status.textContent=`DAILY ATTENDANCE · ${formattedDate} · có thể chỉnh sửa trước khi xuất/in`;
+  printDateHeader.textContent = `DATE: ${formattedDate}`;
+  view.innerHTML=['M','D','N'].map(c=>card(c,day[c]||[])).join('');
+}
+
 function dates(){return Object.keys(activeRoster).sort()}
 function setRange(selected){const all=dates(),chosen=all.includes(selected)?selected:(all.at(-1)||'');dateInput.innerHTML=all.map(d=>`<option value="${d}">${pretty(d)}</option>`).join('');dateInput.value=chosen;render()}
-view.addEventListener('click',e=>{const remove=e.target.dataset.remove,add=e.target.dataset.add;if(remove){activeRoster[dateInput.value][remove].splice(Number(e.target.dataset.index),1);render()}if(add){const input=view.querySelector(`[data-name="${add}"]`),name=input.value.trim().toUpperCase();if(name){activeRoster[dateInput.value][add].push(name);render()}}});
-view.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset.name){e.preventDefault();const code=e.target.dataset.name,name=e.target.value.trim().toUpperCase();if(name){activeRoster[dateInput.value][code].push(name);render()}}});
 
-// Minimal XLSX reader: runs locally, so an updated MGR file never leaves this computer.
+view.addEventListener('click',e=>{
+  const remove=e.target.dataset.remove,add=e.target.dataset.add;
+  if(remove){
+    const origName = e.target.dataset.originalName;
+    const arr = activeRoster[dateInput.value][remove];
+    const idx = arr.indexOf(origName);
+    if(idx !== -1) arr.splice(idx,1);
+    render();
+  }
+  if(add){
+    const input=view.querySelector(`[data-name="${add}"]`),name=input.value.trim().toUpperCase();
+    if(name){activeRoster[dateInput.value][add].push(name);render()}
+  }
+});
+
+view.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&e.target.dataset.name){
+    e.preventDefault();
+    const code=e.target.dataset.name,name=e.target.value.trim().toUpperCase();
+    if(name){activeRoster[dateInput.value][code].push(name);render()}
+  }
+});
+
+hideSupportInput.addEventListener('change', render);
+groupSupportInput.addEventListener('change', render);
+
+// Minimal XLSX reader
 const td=new TextDecoder();const le16=(a,p)=>a[p]|a[p+1]<<8;const le32=(a,p)=>(a[p]|a[p+1]<<8|a[p+2]<<16|a[p+3]<<24)>>>0;
 async function unzip(file){const a=new Uint8Array(await file.arrayBuffer());let e=a.length-22;while(e>=0&&le32(a,e)!==0x06054b50)e--;if(e<0)throw Error('Không đọc được file XLSX.');let n=le16(a,e+10),p=le32(a,e+16),out={};for(let i=0;i<n;i++){if(le32(a,p)!==0x02014b50)throw Error('Cấu trúc XLSX không hợp lệ.');let method=le16(a,p+10),size=le32(a,p+20),fn=le16(a,p+28),ex=le16(a,p+30),cm=le16(a,p+32),off=le32(a,p+42),name=td.decode(a.slice(p+46,p+46+fn));let start=off+30+le16(a,off+26)+le16(a,off+28),data=a.slice(start,start+size);if(method===8)data=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());else if(method!==0)throw Error('File XLSX dùng phương thức nén không hỗ trợ.');out[name]=td.decode(data);p+=46+fn+ex+cm}return out}
 const colNum=ref=>{let n=0;for(const c of ref.match(/[A-Z]+/)[0])n=n*26+c.charCodeAt(0)-64;return n};
 const colLetters=n=>{let out='';while(n){out=String.fromCharCode(65+(n-1)%26)+out;n=Math.floor((n-1)/26)}return out};
 const fromSerial=n=>{const d=new Date(Date.UTC(1899,11,30)+Number(n)*86400000);return isNaN(d)?null:d.toISOString().slice(0,10)};
-function parseRoster(zip){const xml=zip['xl/worksheets/sheet1.xml'];if(!xml)throw Error('Không tìm thấy Sheet1 trong file MGR.');const sharedXml=zip['xl/sharedStrings.xml']||'',shared=sharedXml?Array.from(new DOMParser().parseFromString(sharedXml,'text/xml').querySelectorAll('si')).map(x=>Array.from(x.querySelectorAll('t')).map(t=>t.textContent).join('')):[];const doc=new DOMParser().parseFromString(xml,'text/xml'),cells={};doc.querySelectorAll('c').forEach(c=>{const ref=c.getAttribute('r'),type=c.getAttribute('t'),v=c.querySelector('v')?.textContent??c.querySelector('is')?.textContent??'';cells[ref]=type==='s'?shared[Number(v)]:v});let header=Object.entries(cells).find(([,v])=>String(v).trim().toUpperCase()==='NAME');if(!header)throw Error('Không tìm thấy cột Name trong file MGR.');const headRef=header[0],headRow=Number(headRef.match(/\d+/)[0]),nameCol=colNum(headRef);let yetsing=Object.entries(cells).find(([ref,v])=>colNum(ref)===nameCol&&Number(ref.match(/\d+/)[0])>headRow&&String(v).trim().toUpperCase()==='YETSING');if(!yetsing)throw Error('Không tìm thấy Manager Yetsing trong file MGR.');const startRow=Number(yetsing[0].match(/\d+/)[0]),dateCols=[];Object.entries(cells).forEach(([ref,v])=>{if(Number(ref.match(/\d+/)[0])===headRow){const d=/^\d+(\.\d+)?$/.test(v)?fromSerial(v):/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):null;if(d&&colNum(ref)>nameCol)dateCols.push([colNum(ref),d])}});if(!dateCols.length)throw Error('Không nhận diện được các cột ngày trong file MGR.');const roster={};dateCols.forEach(([,d])=>roster[d]={M:[],D:[],N:[]});for(let r=startRow;r<startRow+120;r++){const raw=String(cells[`${colLetters(nameCol)}${r}`]||'').trim();if(!raw||/^(M|D|N|D1|D2|N1|N2)$/i.test(raw))continue;for(const [c,d] of dateCols){const shift=String(cells[`${colLetters(c)}${r}`]||'').trim().toUpperCase();const match=shift.match(/^([MDN](?:[12])?)(?:-([PS]))?$/);if(!match)continue;const special=['D1','D2','N1','N2'].includes(match[1])?` (${match[1]})`:'';const display=(match[2]==='S'?'HD ':'')+raw.toUpperCase()+special,map={M:['M'],D:['D'],N:['N'],D1:['M','D'],D2:['M','D'],N1:['D','N'],N2:['D','N']}[match[1]];map.forEach(s=>roster[d][s].push(display))}}return roster}
+
 function parseRosterReliable(zip){
   const sheet=zip['xl/worksheets/sheet1.xml'];if(!sheet)throw Error('Không tìm thấy Sheet1 trong file MGR.');
   const parser=new DOMParser(),sharedDoc=parser.parseFromString(zip['xl/sharedStrings.xml']||'<sst/>','text/xml');
@@ -60,9 +193,25 @@ function parseRosterReliable(zip){
   for(let row=startRow;row<startRow+120;row++){const name=String(cells[`${colLetters(nameCol)}${row}`]??'').trim();if(!name||/^(M|D|N|D1|D2|N1|N2)$/i.test(name))continue;for(const [col,date] of dateCols){const code=String(cells[`${colLetters(col)}${row}`]??'').trim().toUpperCase(),m=code.match(/^([MDN](?:[12])?)(?:-([PS]))?$/);if(!m)continue;const suffix=['D1','D2','N1','N2'].includes(m[1])?` (${m[1]})`:'';const display=(m[2]==='S'?'HD ':'')+name.toUpperCase()+suffix;assignments[m[1]].forEach(shift=>result[date][shift].push(display))}}
   return result;
 }
+
 upload.addEventListener('change',async()=>{const file=upload.files[0];if(!file)return;status.textContent='Đang đọc file MGR cập nhật…';try{activeRoster=parseRosterReliable(await unzip(file));setRange(dates().at(-1));status.textContent=`Đã cập nhật roster từ ${file.name}.`;upload.value=''}catch(err){status.textContent=`Không thể đọc file MGR: ${err.message}`}});
-function exportExcel(){const day=activeRoster[dateInput.value];if(!day)return;let html=`<html><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:10mm}table{border-collapse:collapse;width:100%;font-family:Arial;font-size:11pt}td,th{border:1px solid #000;padding:5px;height:22px}h1{text-align:center;font-size:16pt;margin:0}h2{font-size:12pt;background:#eee;padding:5px;margin:14px 0 0}p{text-align:center}</style></head><body><h1>PIT MANAGER - DAILY ATTENDANCE</h1><p>DATE: ${pretty(dateInput.value)}</p>`;for(const code of ['M','D','N']){html+=`<h2>${labels[code]}</h2><table><tr><th>NO.</th><th>NAME</th><th>PIT</th><th>SIGNATURE</th></tr>${day[code].map((n,i)=>`<tr><td>${i+1}</td><td>${esc(n)}</td><td></td><td></td></tr>`).join('')}</table>`}html+='</body></html>';const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'application/vnd.ms-excel;charset=utf-8'}));a.download=`Daily Attendance ${dateInput.value}.xls`;a.click();URL.revokeObjectURL(a.href)}
-document.querySelector('#export').addEventListener('click',exportExcel);dateInput.addEventListener('change',render);document.querySelector('#today').addEventListener('click',()=>{dateInput.value=dates().at(-1);render()});setRange('2026-08-18');
+
+function exportExcel(){
+  const day=activeRoster[dateInput.value];if(!day)return;
+  let html=`<html><head><meta charset="utf-8"><style>@page{size:A4 portrait;margin:10mm}table{border-collapse:collapse;width:100%;font-family:Arial;font-size:11pt}td,th{border:1px solid #000;padding:5px;height:22px}h1{text-align:center;font-size:16pt;margin:0}h2{font-size:12pt;background:#eee;padding:5px;margin:14px 0 0}p{text-align:center}</style></head><body><h1>PIT MANAGER - DAILY ATTENDANCE</h1><p>DATE: ${pretty(dateInput.value)}</p>`;
+  for(const code of ['M','D','N']){
+    const list = processList(day[code]||[]);
+    html+=`<h2>${labels[code]}</h2><table><tr><th>NO.</th><th>NAME</th><th>PIT</th><th>SIGNATURE</th></tr>${list.map((n,i)=>`<tr><td>${i+1}</td><td>${esc(n)}</td><td></td><td></td></tr>`).join('')}</table>`
+  }
+  html+='</body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'application/vnd.ms-excel;charset=utf-8'}));a.download=`Daily Attendance ${dateInput.value}.xls`;a.click();URL.revokeObjectURL(a.href)
+}
+
+document.querySelector('#export').addEventListener('click',exportExcel);
+dateInput.addEventListener('change',render);
+document.querySelector('#today').addEventListener('click',()=>{dateInput.value=dates().at(-1);render()});
+setRange('2026-08-18');
   </script>
 </body>
 </html>
+
